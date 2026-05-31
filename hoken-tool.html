@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本部メール翻訳ツール</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(160deg,#0d1f35 0%,#102a45 60%,#0d1f35 100%);
+  color: #ddeeff;
+  font-family: 'Hiragino Sans','Noto Sans JP',sans-serif;
+}
+.header {
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(80,140,255,0.15);
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,0.03);
+}
+.header-icon {
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,#2d7ff9,#1ac8a0);
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.header-title { font-size:16px;font-weight:700; }
+.header-sub { font-size:11px;color:#6aa3ff;margin-top:1px; }
+.wrap { padding:18px 16px;max-width:580px;margin:0 auto; }
+
+.key-box {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(80,140,255,0.25);
+  border-radius:14px;padding:16px;margin-bottom:16px;
+}
+.key-box label { font-size:13px;color:#6aa3ff;font-weight:700;display:block;margin-bottom:4px; }
+.key-box small { font-size:11px;color:#4a7aaa;display:block;margin-bottom:12px; }
+.key-saved {
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(26,200,160,0.08);border:1px solid rgba(26,200,160,0.2);
+  border-radius:10px;padding:10px 14px;margin-bottom:14px;
+}
+.key-saved span { font-size:13px;color:#1ac8a0; }
+
+input[type=password], textarea {
+  width:100%;background:rgba(0,0,0,0.3);
+  border:1px solid rgba(80,140,255,0.2);border-radius:10px;
+  color:#ddeeff;font-size:14px;padding:11px 12px;outline:none;
+  font-family:inherit;
+}
+textarea { min-height:160px;resize:vertical;line-height:1.7;margin-bottom:0; }
+
+.input-box {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(80,140,255,0.2);
+  border-radius:14px;padding:14px;margin-bottom:12px;
+}
+.input-box label { font-size:12px;color:#6aa3ff;font-weight:600;display:block;margin-bottom:8px; }
+
+button { cursor:pointer;font-family:inherit; }
+.btn-primary {
+  width:100%;padding:14px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,#2d7ff9,#1ac8a0);
+  color:#fff;font-size:14px;font-weight:700;
+}
+.btn-primary:disabled {
+  background:rgba(80,140,255,0.15);color:#4a7aaa;cursor:not-allowed;
+}
+.btn-convert {
+  width:100%;padding:16px;border-radius:13px;border:none;
+  background:linear-gradient(135deg,#2d7ff9,#1ac8a0);
+  color:#fff;font-size:15px;font-weight:700;letter-spacing:0.04em;
+  margin-bottom:18px;
+}
+.btn-convert:disabled {
+  background:rgba(80,140,255,0.15);color:#4a7aaa;cursor:not-allowed;
+}
+.btn-reset {
+  background:none;border:none;color:#4a7aaa;font-size:12px;
+}
+.btn-copy {
+  width:100%;padding:11px;border-radius:9px;
+  border:1px solid rgba(80,140,255,0.3);
+  background:rgba(0,0,0,0.2);color:#6aa3ff;
+  font-size:13px;font-weight:600;margin-top:12px;
+}
+.btn-copy.copied { background:rgba(26,200,160,0.15);color:#1ac8a0; }
+
+.error {
+  background:rgba(255,60,60,0.1);border:1px solid rgba(255,60,60,0.3);
+  border-radius:10px;padding:12px 14px;color:#ff9090;
+  font-size:12px;margin-bottom:16px;word-break:break-all;line-height:1.6;
+}
+
+.tabs {
+  display:flex;gap:6px;margin-bottom:14px;
+  background:rgba(0,0,0,0.25);border-radius:12px;padding:5px;
+}
+.tab {
+  flex:1;padding:9px 4px;border-radius:9px;border:none;
+  background:transparent;color:#6aa3ff;font-size:13px;font-weight:500;
+}
+.tab.active {
+  background:linear-gradient(135deg,#2d7ff9,#1ac8a0);color:#fff;font-weight:700;
+}
+
+.result-box {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(80,140,255,0.2);
+  border-radius:14px;padding:16px;
+}
+.result-label { font-size:11px;color:#6aa3ff;font-weight:600;margin-bottom:10px; }
+.line-content {
+  background:#1a3a1a;border:1px solid #2d6a2d;
+  border-radius:12px;padding:14px;font-size:14px;
+  line-height:1.85;white-space:pre-wrap;color:#c8f0c8;
+}
+.email-content {
+  background:rgba(0,0,0,0.3);border:1px solid rgba(80,140,255,0.12);
+  border-radius:12px;padding:14px;font-size:13.5px;
+  line-height:1.9;white-space:pre-wrap;color:#ddeeff;
+}
+.slide-card {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(80,140,255,0.2);
+  border-radius:14px;padding:16px;margin-bottom:12px;
+}
+.slide-num {
+  width:26px;height:26px;border-radius:8px;
+  background:linear-gradient(135deg,#2d7ff9,#1ac8a0);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.slide-header { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
+.slide-title { font-size:15px;font-weight:700; }
+.slide-point {
+  display:flex;gap:8px;padding:7px 0;
+  font-size:13.5px;line-height:1.6;color:#b8d0f8;
+}
+.slide-point + .slide-point { border-top:1px solid rgba(80,140,255,0.08); }
+.arrow { color:#1ac8a0;flex-shrink:0; }
+
+#loading { display:none;text-align:center;padding:20px;color:#6aa3ff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">📋</div>
+  <div>
+    <div class="header-title">本部メール翻訳ツール</div>
+    <div class="header-sub">本部のお知らせ → 営業スタッフ向けに一発変換</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- API Key Section -->
+  <div id="keySection" class="key-box">
+    <label>🔑 初回設定：Groq APIキーを入力</label>
+    <small>一度入力すれば次回から不要です（console.groq.com で無料発行）</small>
+    <input type="password" id="keyInput" placeholder="gsk_xxxxxxxxxxxx" />
+    <br><br>
+    <button class="btn-primary" onclick="saveKey()">保存して使い始める</button>
+    <div id="keyError" style="margin-top:10px;color:#ff9090;font-size:12px;"></div>
+  </div>
+
+  <div id="keySaved" class="key-saved" style="display:none;">
+    <span>✅ 設定済み・すぐ使えます</span>
+    <button class="btn-reset" onclick="resetKey()">キー変更</button>
+  </div>
+
+  <!-- Main Section -->
+  <div id="mainSection" style="display:none;">
+    <div class="input-box">
+      <label>📝 本部からのメール・お知らせを貼り付け</label>
+      <textarea id="inputText" placeholder="例）各位&#10;今月より〇〇保険の新特約が追加されます。&#10;対象：全契約者&#10;内容：入院給付金が日額5,000円→8,000円に増額..."></textarea>
+    </div>
+
+    <button class="btn-convert" id="convertBtn" onclick="handleConvert()" disabled>✨ 営業スタッフ向けに変換する</button>
+
+    <div id="errorBox" class="error" style="display:none;"></div>
+    <div id="loading">⏳ 変換中...</div>
+
+    <div id="resultSection" style="display:none;">
+      <div class="tabs">
+        <button class="tab active" id="tab-line" onclick="switchTab('line')">💬 LINE</button>
+        <button class="tab" id="tab-email" onclick="switchTab('email')">✉️ メール</button>
+        <button class="tab" id="tab-slides" onclick="switchTab('slides')">📊 スライド</button>
+      </div>
+      <div id="panel-line"></div>
+      <div id="panel-email" style="display:none;"></div>
+      <div id="panel-slides" style="display:none;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = "groq_api_key_hoken";
+const SYSTEM_PROMPT = `あなたは保険代理店フランチャイズの店長を助けるアシスタントです。
+本部から届いたメール・通知の内容を、営業スタッフに分かりやすく伝えるための文章を作成してください。
+以下の3種類をJSONのみで返してください（前後に説明文・バッククォート不要）:
+{"line":"LINEで送る短い文章（絵文字あり・箇条書き・200文字以内）","email":"件名：〇〇\\n\\nメール本文（敬語・要点明確・400文字以内）","slides":[{"title":"スライドタイトル","points":["要点1","要点2","要点3"]}]}
+スライドは2〜4枚。専門用語は平易な言葉に噛み砕くこと。必ずJSONのみ返すこと。`;
+
+let apiKey = "";
+let currentTab = "line";
+let resultData = null;
+
+window.onload = () => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) { apiKey = saved; showMain(); }
+  document.getElementById("inputText").addEventListener("input", updateBtn);
+};
+
+function updateBtn() {
+  const txt = document.getElementById("inputText").value.trim();
+  document.getElementById("convertBtn").disabled = !txt;
+}
+
+function saveKey() {
+  const k = document.getElementById("keyInput").value.trim();
+  if (!k.startsWith("gsk_")) {
+    document.getElementById("keyError").textContent = "APIキーは gsk_ から始まる文字列です";
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, k);
+  apiKey = k;
+  document.getElementById("keyError").textContent = "";
+  showMain();
+}
+
+function resetKey() {
+  localStorage.removeItem(STORAGE_KEY);
+  apiKey = "";
+  document.getElementById("keyInput").value = "";
+  document.getElementById("keySection").style.display = "block";
+  document.getElementById("keySaved").style.display = "none";
+  document.getElementById("mainSection").style.display = "none";
+}
+
+function showMain() {
+  document.getElementById("keySection").style.display = "none";
+  document.getElementById("keySaved").style.display = "flex";
+  document.getElementById("mainSection").style.display = "block";
+}
+
+async function handleConvert() {
+  const text = document.getElementById("inputText").value.trim();
+  if (!text || !apiKey) return;
+
+  document.getElementById("convertBtn").disabled = true;
+  document.getElementById("loading").style.display = "block";
+  document.getElementById("errorBox").style.display = "none";
+  document.getElementById("resultSection").style.display = "none";
+
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        max_tokens: 1000,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: text },
+        ],
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error?.message || `APIエラー ${res.status}`);
+
+    const raw = data.choices?.[0]?.message?.content?.trim() || "";
+    const clean = raw.replace(/^```json\s*/,"").replace(/^```\s*/,"").replace(/\s*```$/,"").trim();
+    resultData = JSON.parse(clean);
+    renderResults();
+    document.getElementById("resultSection").style.display = "block";
+    switchTab("line");
+  } catch(e) {
+    document.getElementById("errorBox").textContent = "エラー: " + (e.message || "不明なエラー");
+    document.getElementById("errorBox").style.display = "block";
+  }
+
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("convertBtn").disabled = false;
+}
+
+function renderResults() {
+  // LINE
+  document.getElementById("panel-line").innerHTML = `
+    <div class="result-box">
+      <div class="result-label">LINEで送る文章</div>
+      <div class="line-content">${escHtml(resultData.line)}</div>
+      <button class="btn-copy" id="copy-line" onclick="copyText('line')">📋 コピーする</button>
+    </div>`;
+
+  // Email
+  document.getElementById("panel-email").innerHTML = `
+    <div class="result-box">
+      <div class="result-label">メールで送る文章</div>
+      <div class="email-content">${escHtml(resultData.email)}</div>
+      <button class="btn-copy" id="copy-email" onclick="copyText('email')">📋 コピーする</button>
+    </div>`;
+
+  // Slides
+  const slidesHtml = resultData.slides.map((s, i) => `
+    <div class="slide-card">
+      <div class="slide-header">
+        <span class="slide-num">${i+1}</span>
+        <span class="slide-title">${escHtml(s.title)}</span>
+      </div>
+      ${s.points.map(p => `<div class="slide-point"><span class="arrow">▸</span>${escHtml(p)}</div>`).join("")}
+    </div>`).join("");
+  document.getElementById("panel-slides").innerHTML = slidesHtml;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ["line","email","slides"].forEach(t => {
+    document.getElementById("tab-"+t).className = "tab" + (t===tab?" active":"");
+    document.getElementById("panel-"+t).style.display = t===tab?"block":"none";
+  });
+}
+
+function copyText(type) {
+  const txt = type==="line" ? resultData.line : resultData.email;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById("copy-"+type);
+    btn.textContent = "✅ コピーしました！";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "📋 コピーする"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+}
+</script>
+</body>
+</html>
